@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,11 +11,11 @@ import 'views/home_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const TaskMateApp());
+  runApp(const IngetinApp());
 }
 
-class TaskMateApp extends StatelessWidget {
-  const TaskMateApp({super.key});
+class IngetinApp extends StatelessWidget {
+  const IngetinApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +49,7 @@ class TaskMateApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'TaskMate',
+        title: 'Ingetin',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
             seedColor: const Color(0xFF18324B),
