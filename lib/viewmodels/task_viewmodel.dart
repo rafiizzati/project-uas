@@ -9,25 +9,18 @@ class TaskViewModel extends ChangeNotifier {
 
   TaskViewModel(this.repository);
 
-  // Menyimpan seluruh data tugas
   List<Task> tasks = [];
 
-  // Mengatur loading
   bool isLoading = false;
 
-  // Menyimpan pesan error
   String? errorMessage;
 
-  // Menyimpan kata pencarian
   String searchQuery = '';
 
-  // Filter mata kuliah
   int? selectedCourseId;
 
-  // Filter status tugas
   String selectedStatus = 'Semua';
 
-  // Mengambil seluruh data tugas
   Future<void> loadTasks() async {
     isLoading = true;
     errorMessage = null;
@@ -43,7 +36,6 @@ class TaskViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Menambahkan tugas
   Future<void> addTask(Task task) async {
     try {
       errorMessage = null;
@@ -55,7 +47,6 @@ class TaskViewModel extends ChangeNotifier {
     }
   }
 
-  // Mengubah tugas
   Future<void> updateTask(Task task) async {
     try {
       errorMessage = null;
@@ -67,7 +58,6 @@ class TaskViewModel extends ChangeNotifier {
     }
   }
 
-  // Menghapus tugas
   Future<void> deleteTask(int id) async {
     try {
       errorMessage = null;
@@ -79,7 +69,6 @@ class TaskViewModel extends ChangeNotifier {
     }
   }
 
-  // Mengubah status tugas
   Future<void> updateTaskStatus(int id, String status) async {
     try {
       errorMessage = null;
@@ -91,25 +80,21 @@ class TaskViewModel extends ChangeNotifier {
     }
   }
 
-  // Mengatur pencarian tugas
   void setSearchQuery(String query) {
     searchQuery = query;
     notifyListeners();
   }
 
-  // Mengatur filter mata kuliah
   void setCourseFilter(int? courseId) {
     selectedCourseId = courseId;
     notifyListeners();
   }
 
-  // Mengatur filter status
   void setStatusFilter(String status) {
     selectedStatus = status;
     notifyListeners();
   }
 
-  // Menghapus seluruh filter
   void resetFilters() {
     searchQuery = '';
     selectedCourseId = null;
@@ -117,7 +102,6 @@ class TaskViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Mengambil tugas yang sudah difilter
   List<Task> get filteredTasks {
     List<Task> result = tasks;
 
@@ -147,26 +131,20 @@ class TaskViewModel extends ChangeNotifier {
     return result;
   }
 
-  // Menghitung seluruh tugas
-  int get totalTasks {
-    return tasks.length;
-  }
+  int get totalTasks => tasks.length;
 
-  // Menghitung tugas selesai
   int get completedTasks {
     return tasks.where((task) {
       return task.status == 'Selesai';
     }).length;
   }
 
-  // Menghitung tugas belum selesai
   int get pendingTasks {
     return tasks.where((task) {
       return task.status == 'Belum Selesai';
     }).length;
   }
 
-  // Memeriksa apakah tugas terlambat
   bool isOverdue(Task task) {
     DateTime? deadline = DateTime.tryParse(task.deadline);
 
@@ -191,19 +169,14 @@ class TaskViewModel extends ChangeNotifier {
     return deadlineDate.isBefore(todayDate);
   }
 
-  // Mengambil daftar tugas terlambat
   List<Task> get overdueTasks {
     return tasks.where((task) {
       return isOverdue(task);
     }).toList();
   }
 
-  // Menghitung jumlah tugas terlambat
-  int get overdueCount {
-    return overdueTasks.length;
-  }
+  int get overdueCount => overdueTasks.length;
 
-  // Menghapus pesan error
   void clearError() {
     errorMessage = null;
     notifyListeners();

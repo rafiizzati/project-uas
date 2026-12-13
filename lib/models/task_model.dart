@@ -6,7 +6,6 @@ class Task {
   String? description;
   String deadline;
   String status;
-  String? createdAt;
 
   Task({
     this.id,
@@ -15,35 +14,30 @@ class Task {
     this.description,
     required this.deadline,
     this.status = 'Belum Selesai',
-    this.createdAt,
   });
 
   factory Task.fromMap(Map<String, dynamic> map) {
+    final storedStatus = map['status'] as String? ?? 'todo';
+
     return Task(
-      id: map['id'],
-      courseId: map['course_id'],
-      title: map['title'],
-      description: map['description'],
-      deadline: map['deadline'],
-      status: map['status'],
-      createdAt: map['created_at'],
+      id: map['id'] as int?,
+      courseId: map['course_id'] as int,
+      title: map['title'] as String,
+      description: map['description'] as String?,
+      deadline: map['due_date'] as String,
+      status: storedStatus == 'done' || storedStatus == 'Selesai'
+          ? 'Selesai'
+          : 'Belum Selesai',
     );
   }
 
   Map<String, dynamic> toMap() {
-    Map<String, dynamic> map = {
+    return {
       'course_id': courseId,
-      'title': title,
-      'description': description,
-      'deadline': deadline,
-      'status': status,
-      'created_at': createdAt,
+      'title': title.trim(),
+      'description': description?.trim() ?? '',
+      'due_date': deadline,
+      'status': status == 'Selesai' ? 'done' : 'todo',
     };
-
-    if (id != null) {
-      map['id'] = id;
-    }
-
-    return map;
   }
 }

@@ -1,52 +1,47 @@
 
-import 'package:sqflite/sqflite.dart';
-
+import '../data/database_helper.dart';
 import '../models/task_model.dart';
 
 class TaskRepository {
-  final Database database;
+  final DatabaseHelper helper;
 
-  TaskRepository(this.database);
+  TaskRepository(this.helper);
 
-  // Mengambil seluruh data tugas
   Future<List<Task>> getAllTasks() async {
-    final List<Map<String, dynamic>> result =
-        await database.query(
+    final db = await helper.database;
+
+    final result = await db.query(
       'tasks',
-      orderBy: 'deadline ASC',
+      orderBy: 'due_date ASC',
     );
 
     return result.map((map) => Task.fromMap(map)).toList();
   }
 
-  // Mengambil tugas berdasarkan ID
   Future<Task?> getTaskById(int id) async {
-    final List<Map<String, dynamic>> result =
-        await database.query(
+    final db = await helper.database;
+
+    final result = await db.query(
       'tasks',
       where: 'id = ?',
       whereArgs: [id],
       limit: 1,
     );
 
-    if (result.isEmpty) {
-      return null;
-    }
+    if (result.isEmpty) return null;
 
     return Task.fromMap(result.first);
   }
 
-  // Menambahkan tugas
   Future<int> addTask(Task task) async {
-    return await database.insert(
-      'tasks',
-      task.toMap(),
-    );
+    final db = await helper.database;
+    return db.insert('tasks', task.toMap());
   }
 
-  // Mengubah data tugas
   Future<int> updateTask(Task task) async {
-    return await database.update(
+    final db = await helper.database;
+
+    return db.update(
       'tasks',
       task.toMap(),
       where: 'id = ?',
@@ -54,46 +49,51 @@ class TaskRepository {
     );
   }
 
-  // Menghapus tugas
   Future<int> deleteTask(int id) async {
-    return await database.delete(
+    final db = await helper.database;
+
+    return db.delete(
       'tasks',
       where: 'id = ?',
       whereArgs: [id],
     );
   }
 
-  // Mengambil tugas berdasarkan mata kuliah
   Future<List<Task>> getTasksByCourse(int courseId) async {
-    final List<Map<String, dynamic>> result =
-        await database.query(
+    final db = await helper.database;
+
+    final result = await db.query(
       'tasks',
       where: 'course_id = ?',
       whereArgs: [courseId],
-      orderBy: 'deadline ASC',
+      orderBy: 'due_date ASC',
     );
 
     return result.map((map) => Task.fromMap(map)).toList();
   }
 
-  // Mengambil tugas berdasarkan status
   Future<List<Task>> getTasksByStatus(String status) async {
-    final List<Map<String, dynamic>> result =
-        await database.query(
+    final db = await helper.database;
+    final storedStatus = status == 'Selesai' ? 'done' : 'todo';
+
+    final result = await db.query(
       'tasks',
       where: 'status = ?',
-      whereArgs: [status],
-      orderBy: 'deadline ASC',
+      whereArgs: [storedStatus],
+      orderBy: 'due_date ASC',
     );
 
     return result.map((map) => Task.fromMap(map)).toList();
   }
 
-  // Memperbarui status tugas
   Future<int> updateTaskStatus(int id, String status) async {
-    return await database.update(
+    final db = await helper.database;
+
+    return db.update(
       'tasks',
-      {'status': status},
+      {
+        'status': status == 'Selesai' ? 'done' : 'todo',
+      },
       where: 'id = ?',
       whereArgs: [id],
     );

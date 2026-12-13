@@ -1,22 +1,14 @@
-
+import 'package:project_uas/data/database_helper.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite/sqflite.dart';
 
 import 'package:project_uas/models/task_model.dart';
 import 'package:project_uas/repositories/task_repository.dart';
 import 'package:project_uas/viewmodels/task_viewmodel.dart';
 
-class FakeDatabase implements Database {
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    return super.noSuchMethod(invocation);
-  }
-}
-
 class FakeTaskRepository extends TaskRepository {
   List<Task> taskList = [];
 
-  FakeTaskRepository() : super(FakeDatabase());
+  FakeTaskRepository() : super(DatabaseHelper());
 
   @override
   Future<List<Task>> getAllTasks() async {
@@ -31,7 +23,7 @@ class FakeTaskRepository extends TaskRepository {
 
   @override
   Future<int> updateTask(Task task) async {
-    int index = taskList.indexWhere(
+    final index = taskList.indexWhere(
       (item) => item.id == task.id,
     );
 
@@ -44,21 +36,18 @@ class FakeTaskRepository extends TaskRepository {
 
   @override
   Future<int> deleteTask(int id) async {
-    taskList.removeWhere(
-      (task) => task.id == id,
-    );
-
+    taskList.removeWhere((task) => task.id == id);
     return 1;
   }
 
   @override
   Future<int> updateTaskStatus(int id, String status) async {
-    int index = taskList.indexWhere(
+    final index = taskList.indexWhere(
       (task) => task.id == id,
     );
 
     if (index != -1) {
-      Task oldTask = taskList[index];
+      final oldTask = taskList[index];
 
       taskList[index] = Task(
         id: oldTask.id,
@@ -67,7 +56,6 @@ class FakeTaskRepository extends TaskRepository {
         description: oldTask.description,
         deadline: oldTask.deadline,
         status: status,
-        createdAt: oldTask.createdAt,
       );
     }
 
@@ -107,7 +95,6 @@ void main() {
     ];
 
     viewModel = TaskViewModel(repository);
-
     await viewModel.loadTasks();
   });
 
@@ -157,7 +144,7 @@ void main() {
   });
 
   test('Memeriksa tugas yang terlambat', () {
-    Task overdueTask = Task(
+    final overdueTask = Task(
       id: 4,
       courseId: 1,
       title: 'Tugas Terlambat',

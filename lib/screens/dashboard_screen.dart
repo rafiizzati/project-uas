@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../viewmodels/task_viewmodel.dart';
+import 'task_detail_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   final TaskViewModel viewModel;
@@ -30,13 +31,27 @@ class DashboardScreen extends StatelessWidget {
 
           if (viewModel.errorMessage != null) {
             return Center(
-              child: Text(viewModel.errorMessage!),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    viewModel.errorMessage!,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: viewModel.loadTasks,
+                    child: const Text('Coba Lagi'),
+                  ),
+                ],
+              ),
             );
           }
 
           return RefreshIndicator(
             onRefresh: viewModel.loadTasks,
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
                 const Text(
@@ -101,13 +116,49 @@ class DashboardScreen extends StatelessWidget {
                   ),
 
                 ...viewModel.tasks.map((task) {
+                  final deadline =
+                      DateTime.tryParse(task.deadline);
+
+                  final overdue = viewModel.isOverdue(task);
+
                   return Card(
+                    margin: const EdgeInsets.only(bottom: 10),
                     child: ListTile(
-                      title: Text(task.title),
-                      subtitle: Text(
-                        'Deadline: ${DateFormat('dd-MM-yyyy').format(DateTime.parse(task.deadline))}',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => TaskDetailScreen(
+                              task: task,
+                              viewModel: viewModel,
+                            ),
+                          ),
+                        );
+                      },
+                      title: Text(
+                        task.title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                      trailing: Text(task.status),
+                      subtitle: Text(
+                        'Deadline: ${deadline == null ? task.deadline : DateFormat('dd-MM-yyyy').format(deadline)}\n'
+                        'Status: ${task.status}'
+                        '${overdue ? '\nTugas Terlambat' : ''}',
+                      ),
+                      isThreeLine: true,
+                      trailing: Icon(
+                        overdue
+                            ? Icons.warning
+                            : task.status == 'Selesai'
+                                ? Icons.check_circle
+                                : Icons.schedule,
+                        color: overdue
+                            ? Colors.red
+                            : task.status == 'Selesai'
+                                ? Colors.green
+                                : Colors.orange,
+                      ),
                     ),
                   );
                 }),

@@ -1,10 +1,11 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'data/database_helper.dart';
 import 'data/repositories/course_repository.dart';
+import 'repositories/task_repository.dart';
 import 'viewmodels/course_viewmodel.dart';
+import 'viewmodels/task_viewmodel.dart';
 import 'views/home_page.dart';
 
 void main() {
@@ -17,16 +18,34 @@ class TaskMateApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) {
-        final database = DatabaseHelper();
-        final repository = CourseRepository(database);
-        final viewModel = CourseViewModel(repository);
+    return MultiProvider(
+      providers: [
+        Provider<DatabaseHelper>(
+          create: (_) => DatabaseHelper(),
+        ),
+        ChangeNotifierProvider<CourseViewModel>(
+          create: (context) {
+            final database = context.read<DatabaseHelper>();
+            final repository = CourseRepository(database);
+            final viewModel = CourseViewModel(repository);
 
-        viewModel.load();
+            viewModel.load();
 
-        return viewModel;
-      },
+            return viewModel;
+          },
+        ),
+        ChangeNotifierProvider<TaskViewModel>(
+          create: (context) {
+            final database = context.read<DatabaseHelper>();
+            final repository = TaskRepository(database);
+            final viewModel = TaskViewModel(repository);
+
+            viewModel.loadTasks();
+
+            return viewModel;
+          },
+        ),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'TaskMate',
